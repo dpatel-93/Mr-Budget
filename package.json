@@ -7,7 +7,9 @@
   "license": "MIT",
   "scripts": {
     "start": "electron .",
-    "build": "electron-builder --mac"
+    "build": "electron-builder --mac",
+    "build:win": "electron-builder --win",
+    "build:all": "electron-builder --mac --win"
   },
   "devDependencies": {
     "electron": "^33.0.0",
@@ -18,6 +20,9 @@
     "productName": "Mr. Budget",
     "mac": {
       "category": "public.app-category.finance",
+      "target": "dir"
+    },
+    "win": {
       "target": "dir"
     },
     "files": [

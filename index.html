@@ -7,7 +7,7 @@
 <meta name="author" content="David Patel">
 <meta name="theme-color" content="#00d4aa">
 <title>Mr. Budget — Household Budget Tracker by David Patel</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%23050a14' stroke='%2300d4aa' stroke-width='4'/><text x='50' y='62' text-anchor='middle' font-size='40' font-weight='bold' fill='%2300d4aa' font-family='sans-serif'>$</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%23050a14' stroke='%2300d4aa' stroke-width='4'/><circle cx='50' cy='50' r='42' fill='none' stroke='%2300d4aa' stroke-width='1' opacity='0.3'/><ellipse cx='50' cy='42' rx='18' ry='20' fill='none' stroke='%2300d4aa' stroke-width='2.5'/><path d='M32,30 C32,16 38,10 50,10 C62,10 68,16 68,30' fill='%2300d4aa' opacity='0.5' stroke='%2300d4aa' stroke-width='1.5'/><ellipse cx='43' cy='42' rx='4' ry='3' fill='none' stroke='%2300d4aa' stroke-width='1.5'/><circle cx='44' cy='42' r='1.5' fill='%2300d4aa'/><ellipse cx='57' cy='42' rx='4' ry='3' fill='none' stroke='%2300d4aa' stroke-width='1.5'/><circle cx='58' cy='42' r='1.5' fill='%2300d4aa'/><circle cx='57' cy='42' r='9' fill='none' stroke='%2300d4aa' stroke-width='2'/><path d='M42,54 C46,58 54,58 58,54' fill='none' stroke='%2300d4aa' stroke-width='2' stroke-linecap='round'/><path d='M50,48 L51,54 L49,54 Z' fill='none' stroke='%2300d4aa' stroke-width='1.5'/><path d='M32,60 L40,56' stroke='%2300d4aa' stroke-width='1.5'/><path d='M68,60 L60,56' stroke='%2300d4aa' stroke-width='1.5'/><text x='50' y='82' text-anchor='middle' font-size='12' font-weight='bold' fill='%2300d4aa' font-family='sans-serif'>MB</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -274,8 +274,8 @@ footer span{color:var(--accent);font-weight:600}
 <header>
   <div class="header-inner">
     <div class="logo" onclick="showWelcome()" style="cursor:pointer" title="Storage settings">
-      <div class="logo-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+      <div class="logo-icon" style="background:transparent;box-shadow:none;overflow:hidden;border-radius:50%">
+        <svg viewBox="0 0 100 100" width="36" height="36"><circle cx="50" cy="50" r="48" fill="#0d0d0d" stroke="#00d4aa" stroke-width="3"/><ellipse cx="50" cy="44" rx="18" ry="20" fill="none" stroke="#00d4aa" stroke-width="2.5"/><path d="M34,32 C34,18 40,12 50,12 C60,12 66,18 66,32" fill="#00d4aa" opacity="0.5" stroke="#00d4aa" stroke-width="1.5"/><ellipse cx="43" cy="44" rx="4" ry="3" fill="none" stroke="#00d4aa" stroke-width="1.5"/><circle cx="44" cy="44" r="1.5" fill="#00d4aa"/><ellipse cx="57" cy="44" rx="4" ry="3" fill="none" stroke="#00d4aa" stroke-width="1.5"/><circle cx="58" cy="44" r="1.5" fill="#00d4aa"/><circle cx="57" cy="44" r="9" fill="none" stroke="#00d4aa" stroke-width="2"/><path d="M42,56 C46,60 54,60 58,56" fill="none" stroke="#00d4aa" stroke-width="2" stroke-linecap="round"/><path d="M50,50 L51,56 L49,56 Z" fill="none" stroke="#00d4aa" stroke-width="1.5"/><path d="M32,62 L40,58" stroke="#00d4aa" stroke-width="1.5"/><path d="M68,62 L60,58" stroke="#00d4aa" stroke-width="1.5"/><path d="M30,66 C36,60 40,58 50,56 C60,58 64,60 70,66 L72,88 L28,88 Z" fill="none" stroke="#00d4aa" stroke-width="1.5" opacity="0.6"/></svg>
       </div>
       <span>Mr. Budget</span>
     </div>
@@ -524,31 +524,31 @@ footer span{color:var(--accent);font-weight:600}
       <p class="init-subtitle">Household Budget Tracker</p>
     </div>
     <div class="init-divider"></div>
-    <div class="init-body">
-      <h2 class="init-question">How would you like to store your data?</h2>
+    <div class="init-body" id="initBody">
+      <h2 class="init-question">What would you like to do?</h2>
       <div class="init-options">
-        <button class="init-option" onclick="initWithExcel()">
+        <button class="init-option" onclick="showStartNewOptions()">
           <div class="init-option-icon" style="background:var(--green-bg);color:var(--green)">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           </div>
           <div class="init-option-text">
-            <strong>Excel Backup</strong>
-            <span>Save to an .xlsx file you choose. Portable across computers — just bring the file and re-import.</span>
+            <strong>Start New</strong>
+            <span>Begin a fresh budget — choose browser storage or Excel backend.</span>
           </div>
-          <div class="init-option-badge">Recommended</div>
         </button>
-        <button class="init-option" onclick="initLocalOnly()">
+        <button class="init-option" id="continueOption" onclick="showContinueOptions()">
           <div class="init-option-icon" style="background:var(--blue-bg);color:var(--blue)">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/></svg>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
           </div>
           <div class="init-option-text">
-            <strong>Browser Only</strong>
-            <span>Data stays in this browser's local storage. Fast, but tied to this device and browser.</span>
+            <strong>Continue Where You Left Off</strong>
+            <span id="continueDesc">Load your previous session data.</span>
           </div>
+          <div class="init-option-badge" id="continueBadge" style="display:none">Data Found</div>
         </button>
       </div>
     </div>
-    <p class="init-footer-note">You can always export or change this later from the header.</p>
+    <p class="init-footer-note">You can always return here by clicking the logo.</p>
     <p class="init-footer-note" style="margin-top:8px;opacity:.5">Created by David Patel</p>
   </div>
 </div>
@@ -740,47 +740,242 @@ function updateExcelStatus(connected) {
 }
 
 // ━━━━ INIT FLOW ━━━━
+let _hasStoredHandle = false;
+let _hasLocalData = false;
+
 async function initApp() {
   loadFromLocalStorage();
-  const pref = localStorage.getItem(EXCEL_PREF_KEY);
+  // Detect existing data sources for smart landing page
+  _hasLocalData = state.members.length > 0 || state.expenses.length > 0 || state.income.length > 0;
+  try {
+    const stored = await getStoredFileHandle();
+    _hasStoredHandle = !!stored;
+  } catch(e) { _hasStoredHandle = false; }
 
-  if (pref === null) {
-    // First time — show the welcome modal
-    document.getElementById('initModal').classList.add('open');
-    return; // Don't render yet, wait for user choice
+  // Update continue option based on what we found
+  const continueDesc = document.getElementById('continueDesc');
+  const continueBadge = document.getElementById('continueBadge');
+  const continueOption = document.getElementById('continueOption');
+
+  if (_hasLocalData || _hasStoredHandle) {
+    continueBadge.style.display = '';
+    const parts = [];
+    if (_hasLocalData) parts.push(`${state.members.length} member${state.members.length!==1?'s':''}, ${state.expenses.length} expense${state.expenses.length!==1?'s':''} in browser`);
+    if (_hasStoredHandle) parts.push('Excel file previously linked');
+    continueDesc.textContent = parts.join(' · ');
+  } else {
+    continueDesc.textContent = 'No previous data found — import an Excel file to get started.';
+    continueBadge.style.display = 'none';
   }
 
-  if (pref === 'excel') {
-    // Try to reconnect to stored file handle
-    try {
-      const stored = await getStoredFileHandle();
-      if (stored) {
-        // Check if we already have permission (queryPermission doesn't need gesture)
-        const currentPerm = await stored.queryPermission({ mode: 'readwrite' });
-        if (currentPerm === 'granted') {
-          fileHandle = stored;
-          const loaded = await readExcelBackend();
-          if (loaded) { updateExcelStatus(true); renderAll(); return; }
-        }
-      }
-    } catch(e) { console.warn('Handle restore failed:', e); }
-    // Permission not granted or handle missing — show reconnect modal (needs user click)
-    updateExcelStatus(false);
-    renderAll();
-    openModal('reconnectModal');
-    return;
-  }
-
-  // pref === 'local' — just render
-  renderAll();
+  // Always show landing page
+  resetInitBody();
+  document.getElementById('initModal').classList.add('open');
 }
 
-async function initWithExcel() {
-  document.getElementById('initModal').classList.remove('open');
+function resetInitBody() {
+  const body = document.getElementById('initBody');
+  body.innerHTML = `
+    <h2 class="init-question">What would you like to do?</h2>
+    <div class="init-options">
+      <button class="init-option" onclick="showStartNewOptions()">
+        <div class="init-option-icon" style="background:var(--green-bg);color:var(--green)">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </div>
+        <div class="init-option-text">
+          <strong>Start New</strong>
+          <span>Begin a fresh budget — choose browser storage or Excel backend.</span>
+        </div>
+      </button>
+      <button class="init-option" onclick="showContinueOptions()">
+        <div class="init-option-icon" style="background:var(--blue-bg);color:var(--blue)">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </div>
+        <div class="init-option-text">
+          <strong>Continue Where You Left Off</strong>
+          <span id="continueDesc">${_getContinueDesc()}</span>
+        </div>
+        ${(_hasLocalData || _hasStoredHandle) ? '<div class="init-option-badge">Data Found</div>' : ''}
+      </button>
+    </div>`;
+}
+
+function _getContinueDesc() {
+  if (_hasLocalData || _hasStoredHandle) {
+    const parts = [];
+    if (_hasLocalData) parts.push(state.members.length + ' member' + (state.members.length!==1?'s':'') + ', ' + state.expenses.length + ' expense' + (state.expenses.length!==1?'s':'') + ' in browser');
+    if (_hasStoredHandle) parts.push('Excel file previously linked');
+    return parts.join(' · ');
+  }
+  return 'No previous data found — import an Excel file to get started.';
+}
+
+function showStartNewOptions() {
+  const body = document.getElementById('initBody');
+  body.innerHTML = `
+    <h2 class="init-question">Choose your storage method</h2>
+    <div class="init-options">
+      <button class="init-option" onclick="startNewWithExcel()">
+        <div class="init-option-icon" style="background:var(--green-bg);color:var(--green)">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        </div>
+        <div class="init-option-text">
+          <strong>Excel Backend</strong>
+          <span>Save to an .xlsx file. Portable across computers — just bring the file.</span>
+        </div>
+        <div class="init-option-badge">Recommended</div>
+      </button>
+      <button class="init-option" onclick="startNewBrowserOnly()">
+        <div class="init-option-icon" style="background:var(--blue-bg);color:var(--blue)">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/></svg>
+        </div>
+        <div class="init-option-text">
+          <strong>Browser Only</strong>
+          <span>Data stays in this browser's local storage. Fast, but tied to this device.</span>
+        </div>
+      </button>
+    </div>
+    <button class="btn btn-ghost" onclick="resetInitBody()" style="margin-top:16px;width:100%;justify-content:center">← Back</button>`;
+}
+
+function showContinueOptions() {
+  const body = document.getElementById('initBody');
+  let options = '';
+
+  // Option 1: Continue with browser data (if exists)
+  if (_hasLocalData) {
+    options += `
+      <button class="init-option" onclick="continueWithBrowser()">
+        <div class="init-option-icon" style="background:var(--blue-bg);color:var(--blue)">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/></svg>
+          </div>
+        <div class="init-option-text">
+          <strong>Continue with Browser Data</strong>
+          <span>${state.members.length} member${state.members.length!==1?'s':''}, ${state.expenses.length} expense${state.expenses.length!==1?'s':''}, ${state.income.length} income source${state.income.length!==1?'s':''}</span>
+        </div>
+      </button>`;
+  }
+
+  // Option 2: Reconnect to stored Excel handle (if exists)
+  if (_hasStoredHandle) {
+    options += `
+      <button class="init-option" onclick="continueWithStoredExcel()">
+        <div class="init-option-icon" style="background:var(--green-bg);color:var(--green)">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        </div>
+        <div class="init-option-text">
+          <strong>Reconnect Previous Excel</strong>
+          <span>Re-link the Excel file from your last session and load its data.</span>
+        </div>
+        <div class="init-option-badge">Excel Found</div>
+      </button>`;
+  }
+
+  // Option 3: Always allow importing a different Excel file
+  options += `
+    <button class="init-option" onclick="importExcelAndContinue()">
+      <div class="init-option-icon" style="background:var(--purple-bg);color:var(--purple)">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </div>
+      <div class="init-option-text">
+        <strong>Import an Excel File</strong>
+        <span>Pick a .xlsx file to load and use as your backend going forward.</span>
+      </div>
+    </button>`;
+
+  body.innerHTML = `
+    <h2 class="init-question">Pick up where you left off</h2>
+    <div class="init-options">${options}</div>
+    <button class="btn btn-ghost" onclick="resetInitBody()" style="margin-top:16px;width:100%;justify-content:center">← Back</button>`;
+}
+
+// ━━━━ START NEW ACTIONS ━━━━
+async function startNewWithExcel() {
   if (!window.showSaveFilePicker) {
     showToast('Your browser does not support the File System Access API. Use Chrome or Edge.', 'error');
-    localStorage.setItem(EXCEL_PREF_KEY, 'local');
+    return;
+  }
+  try {
+    fileHandle = await window.showSaveFilePicker({
+      suggestedName: 'mr-budget-data.xlsx',
+      types: [{ description: 'Excel Workbook', accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] } }]
+    });
+    // Clear state for fresh start
+    state = { members: [], expenses: [], income: [], activeFilters: { dashboard: [], expenses: { members: [], category: 'All' }, insights: [] } };
+    localStorage.setItem(EXCEL_PREF_KEY, 'excel');
+    await storeFileHandle(fileHandle);
+    // Check if user picked an existing file with data
+    try {
+      const file = await fileHandle.getFile();
+      if (file.size > 0) {
+        const buffer = await file.arrayBuffer();
+        const wb = XLSX.read(buffer, { type: 'array' });
+        if (wb.SheetNames.includes('Members') || wb.SheetNames.includes('Expenses')) {
+          loadStateFromWorkbook(wb);
+          showToast('Loaded existing data from selected Excel file');
+        }
+      }
+    } catch(e) { /* New file */ }
+    await writeExcelBackend();
+    updateExcelStatus(true);
+    document.getElementById('initModal').classList.remove('open');
+    save();
     renderAll();
+    showToast('Excel backend initialized — fresh start');
+  } catch(e) {
+    if (e.name === 'AbortError') return; // User cancelled picker
+    console.error(e);
+    showToast('Failed to set up Excel file', 'error');
+  }
+}
+
+function startNewBrowserOnly() {
+  state = { members: [], expenses: [], income: [], activeFilters: { dashboard: [], expenses: { members: [], category: 'All' }, insights: [] } };
+  localStorage.setItem(EXCEL_PREF_KEY, 'local');
+  fileHandle = null;
+  clearStoredFileHandle();
+  updateExcelStatus(false);
+  document.getElementById('initModal').classList.remove('open');
+  save();
+  renderAll();
+  showToast('Fresh start with browser storage');
+}
+
+// ━━━━ CONTINUE ACTIONS ━━━━
+function continueWithBrowser() {
+  localStorage.setItem(EXCEL_PREF_KEY, 'local');
+  fileHandle = null;
+  updateExcelStatus(false);
+  document.getElementById('initModal').classList.remove('open');
+  renderAll();
+  showToast('Continuing with browser data');
+}
+
+async function continueWithStoredExcel() {
+  try {
+    const stored = await getStoredFileHandle();
+    if (stored) {
+      const permission = await stored.requestPermission({ mode: 'readwrite' });
+      if (permission === 'granted') {
+        fileHandle = stored;
+        localStorage.setItem(EXCEL_PREF_KEY, 'excel');
+        const loaded = await readExcelBackend();
+        updateExcelStatus(loaded);
+        document.getElementById('initModal').classList.remove('open');
+        renderAll();
+        showToast(loaded ? 'Excel file reconnected — data loaded' : 'Connected but file could not be read — using cached data');
+        return;
+      }
+    }
+    showToast('Permission denied — try importing the Excel file instead', 'error');
+  } catch(e) {
+    showToast('Reconnect failed — try importing the file instead', 'error');
+  }
+}
+
+async function importExcelAndContinue() {
+  if (!window.showSaveFilePicker) {
+    showToast('Your browser does not support the File System Access API. Use Chrome or Edge.', 'error');
     return;
   }
   try {
@@ -790,7 +985,7 @@ async function initWithExcel() {
     });
     localStorage.setItem(EXCEL_PREF_KEY, 'excel');
     await storeFileHandle(fileHandle);
-    // Check if the file already has data (user picked existing file)
+    // Load data from the file
     try {
       const file = await fileHandle.getFile();
       if (file.size > 0) {
@@ -798,35 +993,22 @@ async function initWithExcel() {
         const wb = XLSX.read(buffer, { type: 'array' });
         if (wb.SheetNames.includes('Members') || wb.SheetNames.includes('Expenses')) {
           loadStateFromWorkbook(wb);
-          showToast('Loaded existing data from Excel file');
+          showToast('Data loaded from Excel file');
         }
       }
-    } catch(e) { /* New file, no data to load */ }
-    // Write current state to Excel
+    } catch(e) { /* Empty or new file */ }
     await writeExcelBackend();
     updateExcelStatus(true);
+    document.getElementById('initModal').classList.remove('open');
+    save();
     renderAll();
-    showToast('Excel backend initialized');
+    showToast('Excel backend connected');
   } catch(e) {
-    // User cancelled the picker
-    if (e.name === 'AbortError') {
-      document.getElementById('initModal').classList.add('open');
-      return;
-    }
-    console.error(e);
-    showToast('Failed to set up Excel file', 'error');
-    localStorage.setItem(EXCEL_PREF_KEY, 'local');
-    renderAll();
+    if (e.name !== 'AbortError') showToast('Failed to pick file', 'error');
   }
 }
 
-function initLocalOnly() {
-  document.getElementById('initModal').classList.remove('open');
-  localStorage.setItem(EXCEL_PREF_KEY, 'local');
-  renderAll();
-  showToast('Using browser storage');
-}
-
+// ━━━━ RECONNECT MODAL ACTIONS (fallback) ━━━━
 async function reconnectExcel() {
   closeModal('reconnectModal');
   try {
@@ -842,7 +1024,6 @@ async function reconnectExcel() {
         return;
       }
     }
-    // If stored handle doesn't work, pick new file
     await pickNewExcelFile();
   } catch(e) {
     showToast('Reconnect failed — try picking the file again', 'error');
@@ -858,7 +1039,6 @@ async function pickNewExcelFile() {
     });
     localStorage.setItem(EXCEL_PREF_KEY, 'excel');
     await storeFileHandle(fileHandle);
-    // Check for existing data
     try {
       const file = await fileHandle.getFile();
       if (file.size > 0) {
@@ -889,11 +1069,14 @@ function switchToLocalOnly() {
 }
 
 function showWelcome() {
-  localStorage.removeItem(EXCEL_PREF_KEY);
   fileHandle = null;
-  clearStoredFileHandle();
   updateExcelStatus(false);
-  document.getElementById('initModal').classList.add('open');
+  // Re-detect data for accurate display
+  _hasLocalData = state.members.length > 0 || state.expenses.length > 0 || state.income.length > 0;
+  getStoredFileHandle().then(h => { _hasStoredHandle = !!h; }).catch(() => { _hasStoredHandle = false; }).finally(() => {
+    resetInitBody();
+    document.getElementById('initModal').classList.add('open');
+  });
 }
 
 // ━━━━ UTILS ━━━━
