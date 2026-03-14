@@ -1,0 +1,31 @@
+{
+  "name": "mr-budget",
+  "version": "1.0.0",
+  "description": "Mr. Budget — Household Budget Tracker by David Patel",
+  "main": "main.js",
+  "author": "David Patel",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --mac"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.davidpatel.mrbudget",
+    "productName": "Mr. Budget",
+    "mac": {
+      "category": "public.app-category.finance",
+      "target": "dir"
+    },
+    "files": [
+      "main.js",
+      "index.html"
+    ],
+    "directories": {
+      "output": "dist"
+    }
+  }
+}

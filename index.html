@@ -1570,6 +1570,7 @@ function importData(e) {
         const data = JSON.parse(ev.target.result);
         if (data.members && data.expenses) {
           state = { ...state, ...data };
+          state.activeFilters = { dashboard: [], expenses: { members: [], category: 'All' }, insights: [] };
           save(); renderAll();
           showToast('Data imported from JSON');
         } else { showToast('Invalid data file', 'error'); }
