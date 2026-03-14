@@ -155,6 +155,7 @@ tbody tr:hover{background:rgba(0,212,170,0.03)}
 .chart-card:hover{border-color:var(--border-hover)}
 .chart-card h3{font-family:var(--font-display);font-size:.92rem;font-weight:600;margin-bottom:16px;color:var(--text);letter-spacing:-0.01em}
 .chart-container{position:relative;height:280px}
+.dash-charts-row{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px}
 
 /* ━━━━ INCOME SECTION ━━━━ */
 .income-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-bottom:28px}
@@ -224,7 +225,7 @@ footer span{color:var(--accent);font-weight:600}
   nav button{padding:6px 12px;font-size:.8rem;white-space:nowrap}
   main{padding:16px}
   .stats-grid{grid-template-columns:repeat(2,1fr)}
-  .charts-grid{grid-template-columns:1fr}
+  .charts-grid,.dash-charts-row{grid-template-columns:1fr}
   .chart-card{padding:16px}
   .chart-container{height:220px}
   .modal{margin:12px;max-width:100%;padding:20px}
@@ -313,7 +314,7 @@ footer span{color:var(--accent);font-weight:600}
     <span class="filter-label">Member</span>
     <div class="filter-chips" id="dashboardFilterChips"></div>
   </div>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px" id="dashboardChartsRow">
+  <div class="dash-charts-row" id="dashboardChartsRow">
     <div class="chart-card"><h3>Spending by Category</h3><div class="chart-container"><canvas id="dashCategoryChart"></canvas></div></div>
     <div class="chart-card"><h3>Cost per Member</h3><div class="chart-container"><canvas id="dashMemberChart"></canvas></div></div>
   </div>
@@ -427,7 +428,7 @@ footer span{color:var(--accent);font-weight:600}
         </div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
-        <div class="form-group"><label class="form-label">Monthly Amount *</label><input class="form-input" id="expAmount" type="number" step="0.01" min="0" placeholder="0.00"></div>
+        <div class="form-group"><label class="form-label" id="expAmountLabel">Amount (Monthly) *</label><input class="form-input" id="expAmount" type="number" step="0.01" min="0" placeholder="0.00"></div>
         <div class="form-group"><label class="form-label">Type</label>
           <select class="form-input" id="expType"><option value="Fixed">Fixed</option><option value="Variable">Variable</option><option value="Discretionary">Discretionary</option></select>
         </div>
@@ -435,7 +436,7 @@ footer span{color:var(--accent);font-weight:600}
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
         <div class="form-group"><label class="form-label">Due Date</label><input class="form-input" id="expDueDate" placeholder="e.g. 1st, 15th, NA"></div>
         <div class="form-group"><label class="form-label">Frequency</label>
-          <select class="form-input" id="expFrequency"><option value="Monthly">Monthly</option><option value="Quarterly">Quarterly</option><option value="Semi-Annual">Semi-Annual</option><option value="Annual">Annual</option></select>
+          <select class="form-input" id="expFrequency" onchange="updateAmountLabel()"><option value="Monthly">Monthly</option><option value="Quarterly">Quarterly</option><option value="Semi-Annual">Semi-Annual</option><option value="Annual">Annual</option></select>
         </div>
       </div>
       <div class="form-group"><label class="form-label">Notes</label><input class="form-input" id="expNotes" placeholder="Additional details..."></div>
@@ -610,12 +611,13 @@ const SVG = {
 const EXCEL_PREF_KEY = 'mr_budget_excel_pref'; // 'excel' | 'local' | null (not set yet)
 let fileHandle = null; // File System Access API handle
 
-function save() {
+function save(skipExcel) {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) { console.error('Save failed', e); }
-  if (localStorage.getItem(EXCEL_PREF_KEY) === 'excel' && fileHandle) {
+  if (!skipExcel && localStorage.getItem(EXCEL_PREF_KEY) === 'excel' && fileHandle) {
     writeExcelBackend();
   }
 }
+function saveFiltersOnly() { save(true); }
 
 function loadFromLocalStorage() {
   try {
@@ -659,8 +661,12 @@ async function clearStoredFileHandle() {
 }
 
 // ━━━━ EXCEL BACKEND ━━━━
+let _excelWritePending = false;
+let _excelWriteQueued = false;
 async function writeExcelBackend() {
   if (!fileHandle) return;
+  if (_excelWritePending) { _excelWriteQueued = true; return; }
+  _excelWritePending = true;
   try {
     const wb = buildWorkbook();
     const data = XLSX.write(wb, { type: 'array', bookType: 'xlsx' });
@@ -671,6 +677,9 @@ async function writeExcelBackend() {
   } catch(e) {
     console.warn('Excel write failed:', e);
     updateExcelStatus(false);
+  } finally {
+    _excelWritePending = false;
+    if (_excelWriteQueued) { _excelWriteQueued = false; writeExcelBackend(); }
   }
 }
 
@@ -701,7 +710,7 @@ function loadStateFromWorkbook(wb) {
         const m = state.members.find(mem => mem.name.toLowerCase() === name.toLowerCase());
         return m ? m.id : null;
       }).filter(Boolean);
-      return { id: uid(), name: e.Name || '', category: e.Category || 'Other', amount: Number(e['Monthly Amount']) || 0, frequency: e.Frequency || 'Monthly', type: e.Type || 'Fixed', dueDate: e['Due Date'] || '', sharedBy, notes: e.Notes || '', createdAt: Date.now() };
+      return { id: uid(), name: e.Name || '', category: e.Category || 'Other', amount: Number(e['Monthly Amount']) || 0, frequency: e.Frequency || 'Monthly', type: e.Type || 'Fixed', dueDate: e['Due Date'] || '', sharedBy, notes: e.Notes || '', createdAt: Number(e['Created']) || Date.now() };
     });
   }
   if (wb.SheetNames.includes('Income')) {
@@ -711,8 +720,8 @@ function loadStateFromWorkbook(wb) {
       return { id: uid(), memberId: m ? m.id : '', source: inc.Source || '', amount: Number(inc['Monthly Amount']) || 0, type: inc.Type || 'Other' };
     });
   }
-  // Also persist to localStorage as fast cache
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+  // Reset filters since member IDs have changed
+  state.activeFilters = { dashboard: [], expenses: { members: [], category: 'All' }, insights: [] };
 }
 
 function updateExcelStatus(connected) {
@@ -746,21 +755,16 @@ async function initApp() {
     try {
       const stored = await getStoredFileHandle();
       if (stored) {
-        // Request permission (browser requires this each session)
-        const permission = await stored.requestPermission({ mode: 'readwrite' });
-        if (permission === 'granted') {
+        // Check if we already have permission (queryPermission doesn't need gesture)
+        const currentPerm = await stored.queryPermission({ mode: 'readwrite' });
+        if (currentPerm === 'granted') {
           fileHandle = stored;
-          // Read latest data from Excel (it's the source of truth)
           const loaded = await readExcelBackend();
-          if (loaded) {
-            updateExcelStatus(true);
-            renderAll();
-            return;
-          }
+          if (loaded) { updateExcelStatus(true); renderAll(); return; }
         }
       }
     } catch(e) { console.warn('Handle restore failed:', e); }
-    // If we get here, reconnection failed — show reconnect modal
+    // Permission not granted or handle missing — show reconnect modal (needs user click)
     updateExcelStatus(false);
     renderAll();
     openModal('reconnectModal');
@@ -831,10 +835,10 @@ async function reconnectExcel() {
       const permission = await stored.requestPermission({ mode: 'readwrite' });
       if (permission === 'granted') {
         fileHandle = stored;
-        await readExcelBackend();
-        updateExcelStatus(true);
+        const loaded = await readExcelBackend();
+        updateExcelStatus(loaded);
         renderAll();
-        showToast('Excel file reconnected');
+        showToast(loaded ? 'Excel file reconnected' : 'Connected but file could not be read — using cached data');
         return;
       }
     }
@@ -880,11 +884,15 @@ function switchToLocalOnly() {
   fileHandle = null;
   clearStoredFileHandle();
   updateExcelStatus(false);
+  renderAll();
   showToast('Switched to browser-only storage');
 }
 
 function showWelcome() {
   localStorage.removeItem(EXCEL_PREF_KEY);
+  fileHandle = null;
+  clearStoredFileHandle();
+  updateExcelStatus(false);
   document.getElementById('initModal').classList.add('open');
 }
 
@@ -980,7 +988,7 @@ function renderMembers() {
     const color = getMemberColor(i);
     const expCount = state.expenses.filter(e => (e.sharedBy||[]).includes(m.id)).length;
     const totalMonthly = state.expenses.filter(e => (e.sharedBy||[]).includes(m.id))
-      .reduce((sum, e) => sum + getEffectiveMonthly(e) / (e.sharedBy||[]).length, 0);
+      .reduce((sum, e) => sum + getEffectiveMonthly(e) / ((e.sharedBy||[]).length || 1), 0);
     const totalIncome = state.income.filter(inc => inc.memberId === m.id)
       .reduce((sum, inc) => sum + Number(inc.amount||0), 0);
     const net = totalIncome - totalMonthly;
@@ -1043,7 +1051,12 @@ function openExpenseModal(id) {
     document.getElementById('expFrequency').value = 'Monthly';
   }
   openModal('expenseModal');
+  updateAmountLabel();
   document.getElementById('expName').focus();
+}
+function updateAmountLabel() {
+  const freq = document.getElementById('expFrequency').value;
+  document.getElementById('expAmountLabel').textContent = 'Amount (' + freq + ') *';
 }
 function saveExpense() {
   const name = document.getElementById('expName').value.trim();
@@ -1158,11 +1171,11 @@ function toggleExpMemberFilter(id) {
     const idx = arr.indexOf(id);
     if (idx >= 0) arr.splice(idx, 1); else arr.push(id);
   }
-  save(); renderExpenses();
+  saveFiltersOnly(); renderExpenses();
 }
 function toggleExpCategoryFilter(cat) {
   state.activeFilters.expenses.category = cat;
-  save(); renderExpenses();
+  saveFiltersOnly(); renderExpenses();
 }
 
 // ━━━━ INCOME ━━━━
@@ -1229,7 +1242,7 @@ function renderIncome() {
     const memberIncome = state.income.filter(i => i.memberId === m.id);
     const memberTotalInc = memberIncome.reduce((s, i) => s + Number(i.amount||0), 0);
     const memberExpenses = state.expenses.filter(e => (e.sharedBy||[]).includes(m.id))
-      .reduce((s, e) => s + getEffectiveMonthly(e) / (e.sharedBy||[]).length, 0);
+      .reduce((s, e) => s + getEffectiveMonthly(e) / ((e.sharedBy||[]).length || 1), 0);
     const memberSurplus = memberTotalInc - memberExpenses;
     const ratio = memberTotalInc > 0 ? Math.min((memberExpenses / memberTotalInc) * 100, 100) : 0;
     return `<div class="income-card" style="border-left:3px solid ${getMemberColor(mi)}">
@@ -1284,10 +1297,13 @@ function renderDashboard() {
   if (activeMembers.length > 0) expenses = expenses.filter(e => (e.sharedBy||[]).some(sid => activeMembers.includes(sid)));
   const totalMonthly = expenses.reduce((s, e) => s + getEffectiveMonthly(e), 0);
   const totalAnnual = expenses.reduce((s, e) => s + getAnnualAmount(e), 0);
-  const totalIncome = state.income.reduce((s, i) => s + Number(i.amount||0), 0);
+  let incomeFiltered = [...state.income];
+  if (activeMembers.length > 0) incomeFiltered = incomeFiltered.filter(i => activeMembers.includes(i.memberId));
+  const totalIncome = incomeFiltered.reduce((s, i) => s + Number(i.amount||0), 0);
   const surplus = totalIncome - totalMonthly;
+  const memberCount = activeMembers.length > 0 ? activeMembers.length : state.members.length;
   document.getElementById('dashboardStats').innerHTML = `
-    <div class="stat-card stat-green"><div class="stat-icon">${SVG.trendUp}</div><div class="stat-label">Monthly Income</div><div class="stat-value">${fmt(totalIncome)}</div><div class="stat-sub">${state.members.length} member${state.members.length!==1?'s':''}</div></div>
+    <div class="stat-card stat-green"><div class="stat-icon">${SVG.trendUp}</div><div class="stat-label">Monthly Income</div><div class="stat-value">${fmt(totalIncome)}</div><div class="stat-sub">${memberCount} member${memberCount!==1?'s':''}</div></div>
     <div class="stat-card stat-red"><div class="stat-icon">${SVG.trendDown}</div><div class="stat-label">Monthly Expenses</div><div class="stat-value">${fmt(totalMonthly)}</div><div class="stat-sub">${expenses.length} expense${expenses.length!==1?'s':''}</div></div>
     <div class="stat-card stat-yellow"><div class="stat-icon">${SVG.calendar}</div><div class="stat-label">Annual Expenses</div><div class="stat-value">${fmt(totalAnnual)}</div></div>
     <div class="stat-card ${surplus>=0?'stat-green':'stat-red'}"><div class="stat-icon">${surplus>=0?SVG.trendUp:SVG.trendDown}</div><div class="stat-label">${surplus>=0?'Monthly Surplus':'Monthly Shortfall'}</div><div class="stat-value">${fmt(Math.abs(surplus))}</div><div class="stat-sub">${surplus>=0?'Remaining after expenses':'Gap to cover'}</div></div>
@@ -1319,7 +1335,7 @@ function toggleDashFilter(id) {
     const idx = arr.indexOf(id);
     if (idx >= 0) arr.splice(idx, 1); else arr.push(id);
   }
-  save(); renderDashboard();
+  saveFiltersOnly(); renderDashboard();
 }
 
 // ━━━━ CHART DEFAULTS ━━━━
@@ -1342,7 +1358,7 @@ function renderDashboardCharts(expenses) {
   const memLabels = [], memValues = [], memColors = [];
   state.members.forEach((m, i) => {
     const total = expenses.filter(e => (e.sharedBy||[]).includes(m.id))
-      .reduce((s, e) => s + getEffectiveMonthly(e) / (e.sharedBy||[]).length, 0);
+      .reduce((s, e) => s + getEffectiveMonthly(e) / ((e.sharedBy||[]).length || 1), 0);
     memLabels.push(m.name); memValues.push(total); memColors.push(getMemberColor(i));
   });
   if (charts.dashMember) charts.dashMember.destroy();
@@ -1384,7 +1400,7 @@ function toggleInsightFilter(id) {
     const idx = arr.indexOf(id);
     if (idx >= 0) arr.splice(idx, 1); else arr.push(id);
   }
-  save(); renderInsights();
+  saveFiltersOnly(); renderInsights();
 }
 
 function renderInsightCharts(expenses) {
@@ -1404,7 +1420,7 @@ function renderInsightCharts(expenses) {
   const memLabels = [], memValues = [], memColors = [];
   state.members.forEach((m, i) => {
     const total = expenses.filter(e => (e.sharedBy||[]).includes(m.id))
-      .reduce((s, e) => s + getEffectiveMonthly(e) / (e.sharedBy||[]).length, 0);
+      .reduce((s, e) => s + getEffectiveMonthly(e) / ((e.sharedBy||[]).length || 1), 0);
     memLabels.push(m.name); memValues.push(total); memColors.push(getMemberColor(i));
   });
   if (charts.insightMemBar) charts.insightMemBar.destroy();
@@ -1427,7 +1443,7 @@ function renderInsightCharts(expenses) {
   state.members.forEach((m, i) => {
     const inc = state.income.filter(x => x.memberId === m.id).reduce((s, x) => s + Number(x.amount||0), 0);
     const exp = expenses.filter(e => (e.sharedBy||[]).includes(m.id))
-      .reduce((s, e) => s + getEffectiveMonthly(e) / (e.sharedBy||[]).length, 0);
+      .reduce((s, e) => s + getEffectiveMonthly(e) / ((e.sharedBy||[]).length || 1), 0);
     incLabels.push(m.name); incData.push(inc); expData.push(exp);
   });
   if (charts.insightIncExp) charts.insightIncExp.destroy();
@@ -1482,7 +1498,8 @@ function buildWorkbook() {
       Type: e.type,
       'Due Date': e.dueDate || '',
       'Shared By': sharedNames,
-      Notes: e.notes || ''
+      Notes: e.notes || '',
+      'Created': e.createdAt || 0
     };
   });
 
@@ -1520,7 +1537,7 @@ function buildWorkbook() {
   XLSX.utils.book_append_sheet(wb, wsSummary, 'Summary');
 
   const wsExp = XLSX.utils.json_to_sheet(expensesData);
-  wsExp['!cols'] = [{ wch: 20 },{ wch: 16 },{ wch: 16 },{ wch: 12 },{ wch: 16 },{ wch: 16 },{ wch: 14 },{ wch: 10 },{ wch: 24 },{ wch: 24 }];
+  wsExp['!cols'] = [{ wch: 20 },{ wch: 16 },{ wch: 16 },{ wch: 12 },{ wch: 16 },{ wch: 16 },{ wch: 14 },{ wch: 10 },{ wch: 24 },{ wch: 24 },{ wch: 14 }];
   XLSX.utils.book_append_sheet(wb, wsExp, 'Expenses');
 
   const wsInc = XLSX.utils.json_to_sheet(incomeData);
